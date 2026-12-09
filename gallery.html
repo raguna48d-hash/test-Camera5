@@ -4,30 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7fb">
-  <title>写真を見る | Reference Mark Demo</title>
+  <title>展示写真 | Reference Mark Demo</title>
   <link rel="stylesheet" href="./styles.css">
   <script src="./photo-store.js" defer></script>
   <script src="./gallery.js" defer></script>
 </head>
 <body>
   <main class="page-shell gallery-page">
-    <nav class="gallery-topbar" aria-label="閲覧ページのナビゲーション">
+    <nav class="gallery-topbar" aria-label="展示ページのナビゲーション">
       <a href="./index.html">タイトルに戻る</a>
       <a href="./camera.html">もう一枚撮影</a>
     </nav>
     <section class="photo-card gallery-card" aria-labelledby="gallery-title">
       <div class="photo-heading">
-        <p class="eyebrow">PHOTO VIEWER</p>
-        <h1 id="gallery-title">写真を見る</h1>
+        <p class="eyebrow">PHOTO GALLERY</p>
+        <h1 id="gallery-title">保存した写真</h1>
       </div>
       <p class="save-notice" id="saveNotice" role="status" hidden>保存しました！</p>
-      <p class="status-message gallery-status" id="galleryStatus" role="alert" hidden></p>
-      <div class="viewer-stage" id="viewerStage" hidden>
-        <button class="viewer-image-button" id="togglePhotoButton" type="button" aria-label="元画像を表示">
-          <img id="viewerPhoto" alt="切り抜き後の透過PNG画像">
-        </button>
-      </div>
-      <p class="viewer-hint" id="viewerHint" hidden>画像をタップすると、切り抜く前の元画像が表示されます。</p>
+      <p class="status-message gallery-status" id="galleryStatus" role="status" hidden></p>
+      <div class="gallery-grid" id="photoGrid" aria-label="切り抜いた写真"></div>
     </section>
   </main>
 </body>

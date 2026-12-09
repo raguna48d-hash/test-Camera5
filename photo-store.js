@@ -111,6 +111,73 @@
     });
   }
 
+  function getAllRecords() {
+    return openDatabase().then(function (database) {
+      return new Promise(function (resolve, reject) {
+        let records = [];
+        let settled = false;
+        const transaction = database.transaction(STORE_NAME, "readonly");
+        const request = transaction.objectStore(STORE_NAME).getAll();
+
+        function fail(error) {
+          if (settled) return;
+          settled = true;
+          database.close();
+          reject(error || new Error("The saved photos could not be read."));
+        }
+
+        request.onsuccess = function () {
+          records = request.result || [];
+        };
+        transaction.oncomplete = function () {
+          if (settled) return;
+          settled = true;
+          database.close();
+          records.sort(function (a, b) {
+            return String(a.id).localeCompare(String(b.id));
+          });
+          resolve(records);
+        };
+        transaction.onerror = function () {
+          fail(transaction.error);
+        };
+        transaction.onabort = function () {
+          fail(transaction.error);
+        };
+      });
+    });
+  }
+
+  function deleteRecord(id) {
+    return openDatabase().then(function (database) {
+      return new Promise(function (resolve, reject) {
+        let settled = false;
+        const transaction = database.transaction(STORE_NAME, "readwrite");
+        transaction.objectStore(STORE_NAME).delete(id);
+
+        function fail(error) {
+          if (settled) return;
+          settled = true;
+          database.close();
+          reject(error || new Error("The photo pair could not be deleted."));
+        }
+
+        transaction.oncomplete = function () {
+          if (settled) return;
+          settled = true;
+          database.close();
+          resolve(true);
+        };
+        transaction.onerror = function () {
+          fail(transaction.error);
+        };
+        transaction.onabort = function () {
+          fail(transaction.error);
+        };
+      });
+    });
+  }
+
   function getLatestRecord() {
     return openDatabase().then(function (database) {
       return new Promise(function (resolve, reject) {
@@ -151,6 +218,8 @@
   global.PhotoStore = {
     savePair: savePair,
     getById: getRecord,
+    getAll: getAllRecords,
+    deleteById: deleteRecord,
     getLatest: getLatestRecord,
   };
 })(window);

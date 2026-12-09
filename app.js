@@ -205,7 +205,7 @@ async function saveCapturedPair() {
     await new Promise(function (resolve) {
       window.setTimeout(resolve, 350);
     });
-    window.location.href = "./gallery.html?id=" + encodeURIComponent(record.id);
+    window.location.href = "./gallery.html?saved=1&id=" + encodeURIComponent(record.id);
   } catch (error) {
     console.error("Could not save the photo pair to IndexedDB.", error);
     showStatus("容量がいっぱいで保存できません", "error");

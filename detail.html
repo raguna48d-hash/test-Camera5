@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>写真の詳細 | Reference Mark Demo</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./photo-store.js" defer></script>
+  <script src="./detail.js" defer></script>
+</head>
+<body>
+  <main class="page-shell detail-page">
+    <nav class="detail-topbar" aria-label="写真詳細のナビゲーション">
+      <a href="./gallery.html">展示に戻る</a>
+      <button class="delete-button" id="deleteButton" type="button" hidden>削除</button>
+    </nav>
+    <section class="photo-card detail-card" aria-labelledby="detail-title">
+      <div class="photo-heading">
+        <p class="eyebrow">PHOTO DETAIL</p>
+        <h1 id="detail-title">写真</h1>
+      </div>
+      <p class="status-message detail-status" id="detailStatus" role="status" hidden></p>
+      <div class="detail-stage" id="detailStage" hidden>
+        <button class="detail-image-button" id="togglePhotoButton" type="button" aria-label="切り抜く前の元画像を表示">
+          <img id="detailPhoto" alt="切り抜いた透過PNG画像">
+        </button>
+      </div>
+      <p class="viewer-hint" id="detailHint" hidden>画像をタップすると、切り抜く前の元画像が表示されます。</p>
+    </section>
+  </main>
+
+  <div class="delete-modal" id="deleteModal" role="alertdialog" aria-modal="true" aria-labelledby="deleteQuestion" hidden>
+    <div class="delete-panel">
+      <p id="deleteQuestion">削除しますか？</p>
+      <p class="delete-error" id="deleteError" role="alert" hidden>削除できませんでした。もう一度お試しください。</p>
+      <div class="delete-actions">
+        <button id="confirmDeleteButton" type="button">はい</button>
+        <button id="cancelDeleteButton" type="button">いいえ</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

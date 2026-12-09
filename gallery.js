@@ -1,67 +1,47 @@
+const photoGrid = document.getElementById("photoGrid");
 const saveNotice = document.getElementById("saveNotice");
 const galleryStatus = document.getElementById("galleryStatus");
-const viewerStage = document.getElementById("viewerStage");
-const togglePhotoButton = document.getElementById("togglePhotoButton");
-const viewerPhoto = document.getElementById("viewerPhoto");
-const viewerHint = document.getElementById("viewerHint");
 
-let currentRecord = null;
-let isShowingOriginal = false;
-
-function showGalleryStatus(message) {
+function showGalleryStatus(message, state) {
   galleryStatus.textContent = message;
   galleryStatus.hidden = false;
-  viewerStage.hidden = true;
-  viewerHint.hidden = true;
+  if (state) galleryStatus.dataset.state = state;
+  else delete galleryStatus.dataset.state;
 }
 
-function displayCurrentImage() {
-  if (isShowingOriginal) {
-    viewerPhoto.src = currentRecord.originalImage;
-    viewerPhoto.alt = "切り抜く前の元画像";
-    togglePhotoButton.setAttribute("aria-label", "切り抜き後の画像に戻す");
-    viewerHint.textContent = "画像をタップすると、切り抜き後の透過PNGに戻ります。";
-  } else {
-    viewerPhoto.src = currentRecord.cutoutImage;
-    viewerPhoto.alt = "切り抜き後の透過PNG画像";
-    togglePhotoButton.setAttribute("aria-label", "切り抜く前の元画像を表示");
-    viewerHint.textContent = "画像をタップすると、切り抜く前の元画像が表示されます。";
+function makePhotoTile(record, index) {
+  const tile = document.createElement("button");
+  tile.type = "button";
+  tile.className = "gallery-tile";
+  tile.setAttribute("aria-label", "切り抜き画像 " + (index + 1) + " を拡大表示");
+  tile.style.backgroundImage = 'url("' + record.cutoutImage + '")';
+  tile.addEventListener("click", function () {
+    window.location.href = "./detail.html?id=" + encodeURIComponent(record.id);
+  });
+  return tile;
+}
+
+async function loadPhotoTiles() {
+  if (new URLSearchParams(window.location.search).get("saved") === "1") {
+    saveNotice.hidden = false;
+    window.setTimeout(function () {
+      saveNotice.hidden = true;
+    }, 2200);
   }
-}
-
-togglePhotoButton.addEventListener("click", function () {
-  if (!currentRecord) return;
-  isShowingOriginal = !isShowingOriginal;
-  displayCurrentImage();
-});
-
-async function loadPhotoPair() {
-  const requestedId = new URLSearchParams(window.location.search).get("id");
 
   try {
-    if (!window.PhotoStore) {
-      throw new Error("IndexedDB storage is unavailable.");
-    }
-
-    currentRecord = requestedId
-      ? await window.PhotoStore.getById(requestedId)
-      : await window.PhotoStore.getLatest();
-
-    if (!currentRecord) {
-      saveNotice.hidden = true;
-      showGalleryStatus("保存した写真がありません。カメラで撮影して保存してください。");
+    const records = await window.PhotoStore.getAll();
+    if (!records.length) {
+      showGalleryStatus("保存した写真はありません。カメラで撮影してください。");
       return;
     }
-
-    saveNotice.hidden = !requestedId;
-    viewerStage.hidden = false;
-    viewerHint.hidden = false;
-    displayCurrentImage();
+    records.forEach(function (record, index) {
+      photoGrid.appendChild(makePhotoTile(record, index));
+    });
   } catch (error) {
-    console.error("Could not load the saved photo pair from IndexedDB.", error);
-    saveNotice.hidden = true;
-    showGalleryStatus("保存した写真を読み込めませんでした。");
+    console.error("Could not load saved photos from IndexedDB.", error);
+    showGalleryStatus("保存した写真を読み込めませんでした。", "error");
   }
 }
 
-loadPhotoPair();
+loadPhotoTiles();
