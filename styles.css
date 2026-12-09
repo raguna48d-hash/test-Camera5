@@ -176,8 +176,8 @@ h2 {
   display: grid;
   overflow: hidden;
   width: 100%;
-  height: clamp(400px, 58vh, 640px);
-  height: clamp(400px, 58svh, 640px);
+  height: clamp(400px, 80vh, 640px);
+  height: clamp(400px, 80svh, 640px);
   place-items: center;
   border-radius: 17px;
   background: #101827;
