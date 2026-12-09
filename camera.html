@@ -22,6 +22,7 @@
     <section class="camera-card" aria-labelledby="camera-title">
       <div class="preview-frame" id="previewFrame">
         <video id="cameraVideo" autoplay playsinline muted aria-label="Live camera preview"></video>
+        <img class="preview-capture" id="capturedPhoto" alt="Cut-out photo shown in the camera preview frame" hidden>
         <div class="preview-placeholder" id="previewPlaceholder">
           <span class="camera-icon" aria-hidden="true">◎</span>
           <p>Camera preview</p>
@@ -31,20 +32,10 @@
       </div>
 
       <div class="controls">
-        <button class="button button-secondary" id="startCameraButton" type="button">Start camera</button>
-        <button class="button button-primary" id="takePhotoButton" type="button" disabled>Take photo</button>
+        <button class="button button-secondary" id="startCameraButton" type="button">カメラを起動する</button>
+        <button class="button button-primary" id="takePhotoButton" type="button" disabled>写真を撮る</button>
       </div>
       <p class="status-message" id="cameraStatus" role="status" aria-live="polite">Camera is off.</p>
-    </section>
-
-    <section class="photo-card" id="photoOutput" aria-labelledby="photo-title" hidden>
-      <div class="photo-heading">
-        <div>
-          <p class="eyebrow">CAPTURED PHOTO</p>
-          <h2 id="photo-title">Cut-out photo</h2>
-        </div>
-      </div>
-      <img id="capturedPhoto" alt="Photo cropped to the circular dot and elongated oval opening">
     </section>
   </main>
 

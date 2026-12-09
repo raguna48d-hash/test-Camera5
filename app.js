@@ -4,7 +4,6 @@ const cameraOverlay = document.getElementById("cameraOverlay");
 const startButton = document.getElementById("startCameraButton");
 const takePhotoButton = document.getElementById("takePhotoButton");
 const statusMessage = document.getElementById("cameraStatus");
-const photoOutput = document.getElementById("photoOutput");
 const capturedPhoto = document.getElementById("capturedPhoto");
 const photoCanvas = document.getElementById("photoCanvas");
 
@@ -17,6 +16,7 @@ const SHAPE_GAP = 20;
 const FRAME_MARGIN = 16;
 const maskCanvas = document.createElement("canvas");
 let cameraStream = null;
+let hasCapturedPhoto = false;
 
 function getCutoutGeometry(frameHeight) {
   const bodyHeight = Math.max(
@@ -39,10 +39,6 @@ function getCutoutGeometry(frameHeight) {
     stemCenterY: bodyTop + bodyHeight / 2,
     stemRadiusX: STEM_MAX_WIDTH / 2,
     stemRadiusY: bodyHeight / 2,
-    cropLeft: FRAME_WIDTH / 2 - STEM_MAX_WIDTH / 2,
-    cropTop: top,
-    cropRight: FRAME_WIDTH / 2 + STEM_MAX_WIDTH / 2,
-    cropBottom: bodyTop + bodyHeight
   };
 }
 
@@ -87,9 +83,13 @@ function stopCamera(message) {
   }
   cameraStream = null;
   video.srcObject = null;
-  previewFrame.classList.remove("is-live");
+  previewFrame.classList.remove("is-live", "is-captured");
+  capturedPhoto.hidden = true;
+  capturedPhoto.removeAttribute("src");
+  hasCapturedPhoto = false;
   startButton.disabled = false;
-  startButton.textContent = "Start camera";
+  startButton.textContent = "カメラを起動する";
+  takePhotoButton.textContent = "写真を撮る";
   takePhotoButton.disabled = true;
   if (message) showStatus(message);
 }
@@ -158,40 +158,16 @@ function captureCutoutPhoto() {
   context.drawImage(maskCanvas, 0, 0);
   context.globalCompositeOperation = "source-over";
 
-  const scaleX = fullWidth / FRAME_WIDTH;
-  const scaleY = fullHeight / frameHeight;
-  const cropX = Math.floor(shape.cropLeft * scaleX);
-  const cropY = Math.floor(shape.cropTop * scaleY);
-  const cropWidth = Math.ceil((shape.cropRight - shape.cropLeft) * scaleX);
-  const cropHeight = Math.ceil((shape.cropBottom - shape.cropTop) * scaleY);
-  const croppedCanvas = document.createElement("canvas");
-  croppedCanvas.width = cropWidth;
-  croppedCanvas.height = cropHeight;
-  croppedCanvas.getContext("2d").drawImage(
-    photoCanvas,
-    cropX,
-    cropY,
-    cropWidth,
-    cropHeight,
-    0,
-    0,
-    cropWidth,
-    cropHeight
-  );
-
-  capturedPhoto.src = croppedCanvas.toDataURL("image/png");
-  photoOutput.hidden = false;
+  capturedPhoto.src = photoCanvas.toDataURL("image/png");
+  capturedPhoto.hidden = false;
 }
 
-startButton.addEventListener("click", async function () {
-  if (cameraStream) {
-    stopCamera("Camera stopped.");
-    return;
-  }
-
+async function startCamera() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    startButton.disabled = false;
+    startButton.textContent = "カメラを起動する";
     showStatus("Camera access needs a secure HTTPS page and a supported browser.", "error");
-    return;
+    return false;
   }
 
   startButton.disabled = true;
@@ -204,26 +180,66 @@ startButton.addEventListener("click", async function () {
     });
     video.srcObject = cameraStream;
     await video.play();
+    previewFrame.classList.remove("is-captured");
     previewFrame.classList.add("is-live");
-    startButton.textContent = "Stop camera";
+    startButton.textContent = "カメラを停止する";
     takePhotoButton.disabled = false;
     showStatus("Camera is ready. Tap Take photo when you are ready.");
+    return true;
   } catch (error) {
     stopCamera();
     showStatus(explainCameraError(error), "error");
+    return false;
   } finally {
     startButton.disabled = false;
   }
+}
+
+startButton.addEventListener("click", async function () {
+  if (hasCapturedPhoto) {
+    hasCapturedPhoto = false;
+    capturedPhoto.hidden = true;
+    capturedPhoto.removeAttribute("src");
+    previewFrame.classList.remove("is-captured");
+    takePhotoButton.textContent = "写真を撮る";
+    takePhotoButton.disabled = true;
+    startButton.textContent = "カメラを起動中…";
+    await startCamera();
+    return;
+  }
+
+  if (cameraStream) {
+    stopCamera("Camera stopped.");
+    return;
+  }
+
+  await startCamera();
 });
 
 takePhotoButton.addEventListener("click", function () {
+  if (hasCapturedPhoto) {
+    window.location.href = "./index.html";
+    return;
+  }
+
   if (!cameraStream || !video.videoWidth || !video.videoHeight) {
     showStatus("Wait for the camera preview, then try again.", "error");
     return;
   }
 
   captureCutoutPhoto();
-  showStatus("Photo cropped to the smooth oval exclamation mark opening. The outside is transparent.");
+  cameraStream.getTracks().forEach(function (track) {
+    track.stop();
+  });
+  cameraStream = null;
+  video.srcObject = null;
+  hasCapturedPhoto = true;
+  previewFrame.classList.remove("is-live");
+  previewFrame.classList.add("is-captured");
+  startButton.textContent = "撮り直し";
+  takePhotoButton.textContent = "撮影完了";
+  takePhotoButton.disabled = false;
+  showStatus("The photo is displayed in the camera frame. Retake it or finish.");
 });
 
 window.addEventListener("pagehide", function () {

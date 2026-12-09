@@ -5,13 +5,13 @@ A small website made with plain HTML, CSS, and JavaScript. It has a title page a
 ## Project files
 
 - index.html — title page and link to the camera page
-- camera.html — camera preview, start/stop control, take-photo button, and captured photo
+- camera.html — camera preview, capture controls, and captured photo in the preview frame
 - styles.css — responsive styling
 - app.js — camera permission, preview, capture, and stop logic
 
 ## Publish with GitHub Pages
 
-While the camera is running, a translucent gray guide covers the preview except for an inverted exclamation mark shape: a smaller circle above a smooth, elongated ellipse. The dimensions are unchanged: the circle is 120 units across; the ellipse is 140 units wide and about 350 units tall, with the same gap between them. On phones, the preview is at least 58% of the small viewport height (with a 400 px minimum). Taking a photo crops it to that opening and displays a PNG with a transparent outside area.
+While the camera is running, a translucent gray guide covers the preview except for an inverted exclamation mark shape: a smaller circle above a smooth, elongated ellipse. The dimensions are unchanged: the circle is 120 units across; the ellipse is 140 units wide and about 350 units tall, with the same gap between them. On phones, the preview is sized to 80% of the small viewport height, between 400 px and 640 px. After capture, the cut-out PNG is displayed in the same full-size preview frame. Tap **撮り直し** to restart the camera, or **撮影完了** to return to the title page.
 
 1. Sign in at [GitHub](https://github.com/) and create a new **public** repository, for example camera-prototype.
 2. In the new repository, choose **Add file → Upload files**. Upload index.html, camera.html, styles.css, app.js, and this README.md directly into the repository's top level. Do not put them inside an extra folder.
@@ -30,8 +30,8 @@ For a repository named YOUR-USERNAME.github.io, the address is https://YOUR-USER
 1. Once the Pages deployment is live, send or open the published https://... address on your phone. You can open the title page or go straight to https://YOUR-USERNAME.github.io/camera-prototype/camera.html.
 2. Use a current mobile browser such as Safari on iPhone or Chrome on Android. Do not open the files as local file:// pages; use the published HTTPS address.
 3. On the title page, tap **Open camera**.
-4. On the camera page, tap **Start camera**. When the browser asks, allow camera access for this site.
-5. Check that the live preview appears. Tap **Take photo** and confirm the captured image appears below the controls.
-6. Tap **Stop camera** when finished, or use **Back to title** to return. Leaving the camera page also stops the camera stream.
+4. On the camera page, tap **カメラを起動する**. When the browser asks, allow camera access for this site.
+5. Check that the live preview appears. Tap **写真を撮る** and confirm the captured image appears in the camera frame.
+6. Tap **撮り直し** to restart the camera, or tap **撮影完了** to return to the title page. Leaving the camera page also stops the camera stream.
 
 If permission was denied, allow camera access in the browser's site settings and reload the page. Camera access through getUserMedia() requires a secure context such as HTTPS; see [MDN's getUserMedia documentation](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia).
