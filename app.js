@@ -6,6 +6,7 @@ const takePhotoButton = document.getElementById("takePhotoButton");
 const statusMessage = document.getElementById("cameraStatus");
 const capturedPhoto = document.getElementById("capturedPhoto");
 const photoCanvas = document.getElementById("photoCanvas");
+const originalCanvas = document.createElement("canvas");
 
 const FRAME_WIDTH = 400;
 const HEAD_DIAMETER = 120;
@@ -17,6 +18,7 @@ const FRAME_MARGIN = 16;
 const maskCanvas = document.createElement("canvas");
 let cameraStream = null;
 let hasCapturedPhoto = false;
+let originalImageDataUrl = "";
 
 function getCutoutGeometry(frameHeight) {
   const bodyHeight = Math.max(
@@ -68,6 +70,7 @@ if ("ResizeObserver" in window) {
 
 function showStatus(message, state) {
   statusMessage.textContent = message;
+  statusMessage.setAttribute("role", state === "error" ? "alert" : "status");
   if (state) {
     statusMessage.dataset.state = state;
   } else {
@@ -123,7 +126,7 @@ function drawExclamationCutout(context, width, height, shape) {
   context.restore();
 }
 
-function captureCutoutPhoto() {
+function captureOriginalPhoto() {
   const frame = previewFrame.getBoundingClientRect();
   const frameAspect = frame.width / frame.height;
   const frameHeight = FRAME_WIDTH / frameAspect;
@@ -144,11 +147,28 @@ function captureCutoutPhoto() {
   const pixelScale = Math.min(sourceWidth / FRAME_WIDTH, sourceHeight / frameHeight);
   const fullWidth = Math.round(FRAME_WIDTH * pixelScale);
   const fullHeight = Math.round(frameHeight * pixelScale);
+  originalCanvas.width = fullWidth;
+  originalCanvas.height = fullHeight;
+
+  const context = originalCanvas.getContext("2d");
+  context.drawImage(video, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, fullWidth, fullHeight);
+  originalImageDataUrl = originalCanvas.toDataURL("image/jpeg", 0.92);
+}
+
+function getCutoutImage() {
+  if (!originalCanvas.width || !originalCanvas.height) {
+    throw new Error("No captured original image is available.");
+  }
+
+  const fullWidth = originalCanvas.width;
+  const fullHeight = originalCanvas.height;
+  const frameHeight = FRAME_WIDTH * fullHeight / fullWidth;
+  const shape = getCutoutGeometry(frameHeight);
   photoCanvas.width = fullWidth;
   photoCanvas.height = fullHeight;
 
   const context = photoCanvas.getContext("2d");
-  context.drawImage(video, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, fullWidth, fullHeight);
+  context.drawImage(originalCanvas, 0, 0);
 
   maskCanvas.width = fullWidth;
   maskCanvas.height = fullHeight;
@@ -158,8 +178,41 @@ function captureCutoutPhoto() {
   context.drawImage(maskCanvas, 0, 0);
   context.globalCompositeOperation = "source-over";
 
-  capturedPhoto.src = photoCanvas.toDataURL("image/png");
+  return photoCanvas.toDataURL("image/png");
+}
+
+function captureCutoutPhoto() {
+  captureOriginalPhoto();
+  capturedPhoto.src = getCutoutImage();
   capturedPhoto.hidden = false;
+}
+
+async function saveCapturedPair() {
+  takePhotoButton.disabled = true;
+  startButton.disabled = true;
+  showStatus("保存しています…");
+
+  try {
+    if (!window.PhotoStore) {
+      throw new Error("IndexedDB storage is unavailable.");
+    }
+
+    const record = await window.PhotoStore.savePair({
+      cutoutImage: getCutoutImage(),
+      originalImage: originalImageDataUrl,
+    });
+    showStatus("保存しました！");
+    await new Promise(function (resolve) {
+      window.setTimeout(resolve, 350);
+    });
+    window.location.href = "./gallery.html?id=" + encodeURIComponent(record.id);
+  } catch (error) {
+    console.error("Could not save the photo pair to IndexedDB.", error);
+    showStatus("容量がいっぱいで保存できません", "error");
+    takePhotoButton.disabled = false;
+  } finally {
+    startButton.disabled = false;
+  }
 }
 
 async function startCamera() {
@@ -198,6 +251,9 @@ async function startCamera() {
 startButton.addEventListener("click", async function () {
   if (hasCapturedPhoto) {
     hasCapturedPhoto = false;
+    originalImageDataUrl = "";
+    originalCanvas.width = 0;
+    originalCanvas.height = 0;
     capturedPhoto.hidden = true;
     capturedPhoto.removeAttribute("src");
     previewFrame.classList.remove("is-captured");
@@ -218,7 +274,7 @@ startButton.addEventListener("click", async function () {
 
 takePhotoButton.addEventListener("click", function () {
   if (hasCapturedPhoto) {
-    window.location.href = "./index.html";
+    saveCapturedPair();
     return;
   }
 
@@ -227,7 +283,13 @@ takePhotoButton.addEventListener("click", function () {
     return;
   }
 
-  captureCutoutPhoto();
+  try {
+    captureCutoutPhoto();
+  } catch (error) {
+    console.error("Could not create the transparent cutout image.", error);
+    showStatus("写真を処理できませんでした。もう一度撮影してください。", "error");
+    return;
+  }
   cameraStream.getTracks().forEach(function (track) {
     track.stop();
   });
@@ -237,7 +299,7 @@ takePhotoButton.addEventListener("click", function () {
   previewFrame.classList.remove("is-live");
   previewFrame.classList.add("is-captured");
   startButton.textContent = "撮り直し";
-  takePhotoButton.textContent = "撮影完了";
+  takePhotoButton.textContent = "決定";
   takePhotoButton.disabled = false;
   showStatus("The photo is displayed in the camera frame. Retake it or finish.");
 });

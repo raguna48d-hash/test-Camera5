@@ -342,8 +342,151 @@ h2 {
   background: #e8edf6;
 }
 
+.saved-photos-link {
+  display: inline-block;
+  margin: 18px 0 0 14px;
+  color: var(--blue-dark);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.gallery-page {
+  width: min(100% - 28px, 560px);
+}
+
+.gallery-topbar {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  color: var(--blue-dark);
+  font-size: 0.92rem;
+  font-weight: 750;
+}
+
+.gallery-topbar a {
+  text-decoration: none;
+}
+
+.gallery-topbar a:hover {
+  text-decoration: underline;
+}
+
+.gallery-card {
+  display: flex;
+  min-height: min(76svh, 760px);
+  flex-direction: column;
+}
+
+.gallery-card .photo-heading h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+}
+
+.save-notice {
+  margin: 0 0 12px;
+  color: #167246;
+  font-weight: 750;
+}
+
+.gallery-status {
+  color: #b3261e;
+}
+
+.viewer-stage {
+  display: grid;
+  min-height: 280px;
+  flex: 1 1 auto;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 12% 5%, rgba(187, 207, 255, 0.32), transparent 36rem),
+    #f5f7fb;
+}
+
+.viewer-image-button {
+  display: grid;
+  width: 100%;
+  height: min(62svh, 620px);
+  min-height: 280px;
+  place-items: center;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viewer-image-button:focus-visible {
+  outline: 3px solid #9bb2ff;
+  outline-offset: -4px;
+}
+
+.viewer-image-button img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  border-radius: 0;
+  background: transparent;
+  object-fit: contain;
+}
+
+.viewer-hint {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 [hidden] {
   display: none !important;
+}
+
+@media (max-width: 540px) {
+  .gallery-page {
+    display: flex;
+    height: 100vh;
+    height: 100svh;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .gallery-topbar {
+    flex: 0 0 35px;
+    margin-bottom: 8px;
+    font-size: 0.86rem;
+  }
+
+  .gallery-card {
+    min-height: 0;
+    flex: 1 1 auto;
+    padding: 12px;
+  }
+
+  .gallery-card .photo-heading {
+    margin-bottom: 10px;
+  }
+
+  .viewer-stage {
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+
+  .viewer-image-button {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .viewer-hint {
+    flex: 0 0 auto;
+    margin-top: 8px;
+    font-size: 0.82rem;
+  }
 }
 
 @media (max-width: 540px) {
