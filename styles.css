@@ -120,6 +120,7 @@ h2 {
 
 .primary-link:focus-visible,
 .back-link:focus-visible,
+.mobile-topbar a:focus-visible,
 .button:focus-visible {
   outline: 3px solid #9bb2ff;
   outline-offset: 3px;
@@ -133,6 +134,10 @@ h2 {
 
 .camera-page {
   width: min(100% - 28px, 440px);
+}
+
+.mobile-topbar {
+  display: none;
 }
 
 .page-heading {
@@ -347,13 +352,46 @@ h2 {
     padding-bottom: 36px;
   }
 
+  .mobile-topbar {
+    display: flex;
+    height: 35px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--blue-dark);
+    font-size: 0.92rem;
+    font-weight: 750;
+  }
+
+  .mobile-topbar a {
+    text-decoration: none;
+  }
+
+  .mobile-topbar a:hover {
+    text-decoration: underline;
+  }
+
+  .mobile-topbar p {
+    margin: 0;
+    color: var(--ink);
+    text-align: right;
+  }
+
   .page-heading {
     display: block;
   }
 
   .back-link {
-    display: inline-block;
-    margin-top: 15px;
+    display: none;
+  }
+
+  .camera-card {
+    margin-top: 52px;
+  }
+
+  .preview-frame {
+    height: clamp(348px, calc(80vh - 52px), 588px);
+    height: clamp(348px, calc(80svh - 52px), 588px);
   }
 
   .controls {
